@@ -1,3 +1,11 @@
+/**
+ * The products of the shop.
+ *
+ * The products page and the product details page read them from the database
+ * (Story 14). This file is still the source of the cart, which stays in the
+ * browser and needs the names and the prices of the products.
+ */
+
 import productData from "@/data/products.json";
 
 export type Product = {
