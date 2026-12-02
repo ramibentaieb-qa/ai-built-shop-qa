@@ -6,7 +6,7 @@
 
 MiniMart is a small online shop built with Next.js, made by a small team of two AI agents and me. MiniMax Code is the developer: it writes all the application code. Claude is the business analyst: it drafts the user stories and acceptance criteria with me. I'm the QA lead: I review and approve the stories, test every one of them, report bugs, write the Playwright tests and decide whether a story is accepted.
 
-It's a mock shop. There are no real payments, no real customer data and no database.
+It's a mock shop. There are no real payments and no real customer data. The products live in a hosted Postgres database (Neon).
 
 ## How each feature gets built
 
@@ -52,6 +52,7 @@ flowchart TD
 | 11 | Notifications (toasts) | Done |
 | 12 | Payment form | Done |
 | 13 | Order confirmation, cart emptied after the order | Done |
+| 14 | Products from a Postgres database (Neon) | Done |
 
 The full acceptance criteria are in [`docs/user-stories.md`](docs/user-stories.md).
 
@@ -140,6 +141,27 @@ npm run build
 npm run start
 ```
 
+## Set up the database
+
+The products live in a hosted Postgres database (Neon). The connection string is read from the `DATABASE_URL` environment variable, never from the code, and it is never committed: `.env.local` is in `.gitignore`.
+
+Create a Neon database and put its connection string in `.env.local`:
+
+```bash
+DATABASE_URL=postgresql://user:password@host/dbname?sslmode=require
+```
+
+Then create the table and fill it with the products the shop shows:
+
+```bash
+npm run db:schema   # creates the products table
+npm run db:seed     # fills it with the 12 products, safe to run again
+```
+
+Both scripts read `.env.local` with Node's built-in `--env-file-if-exists` flag and stop with a clear message when `DATABASE_URL` is missing. The products pages read the products from `/api/products` and `/api/products/[id]`, and they show a clear error message when the database cannot be reached.
+
+On Vercel, add `DATABASE_URL` in the environment variables of the project.
+
 ## Run the tests
 
 ```bash
@@ -167,6 +189,7 @@ To reset the app by hand, clear the site data in your browser (F12, Application,
 ```
 src/                 Application code (AI-generated)
 public/products/     Product images (SVG)
+db/                  Database schema and seed scripts
 tests/               Playwright specs (mine)
 pages-objects/       Page Object classes (mine)
 docs/                Project brief, user stories, test reports
