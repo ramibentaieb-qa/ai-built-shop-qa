@@ -50,3 +50,5 @@ node_modules/
 
 # Throwaway Playwright specs used to verify a story, not part of the repo
 /.tmp-e2e/
+
+.env.local

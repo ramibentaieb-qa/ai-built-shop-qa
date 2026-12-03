@@ -255,7 +255,7 @@ Inline form errors (`size-error`, login and register field errors), sounds, anim
 **so that** I can place my order.
 
 ### Acceptance Criteria
-1. `/payment` shows the order total (`checkout-total`, same amount as on the cart page) and a form with these fields: full name, email, phone, address, city, card number, expiry date (MM/YY), and CVC, plus a "Place order" button (`place-order`). The Story 10 rules still apply (login required, empty cart goes to `/cart`). And the heading shouldd be "Payment".
+1. `/payment` shows the order total (`checkout-total`, same amount as on the cart page) and a form with these fields: full name, email, phone, address, city, card number, expiry date (MM/YY), and CVC, plus a "Place order" button (`place-order`). The Story 10 rules still apply (login required, empty cart goes to `/cart`). And the heading should be "Payment".
 2. Full name and email are filled in from the logged-in account, and can be changed.
 3. Every field is required. An empty field shows an error for that field, and no order is placed.
 4. The email must have a valid format. The phone number must have 8 to 15 digits (spaces and a leading `+` are allowed). Name, address and city must have at most 100 characters.
@@ -298,3 +298,23 @@ The content of the confirmation page, emptying the cart, order history, real pay
 
 ### Out of scope
 Order history, emails, printing or downloading the confirmation, real payment, and any database.
+
+## Story 14: Products come from a database
+
+As a shopper, I want the product list to load from a database, so that the shop's products are stored on a server and can be managed in one place.
+
+### Acceptance criteria
+1. The app uses a hosted Postgres database (Neon). The connection string is read from an environment variable and is never committed to the repository.
+2. A `products` table exists with these columns: id, name, description, price, image path, created at.
+3. A seed script fills the table with the current products. Running it twice does not create duplicates.
+4. `GET /api/products` returns all products as JSON, with the same names, prices and images that the shop shows today.
+5. `GET /api/products/[id]` returns one product. An unknown id returns a 404 with a clear error message.
+6. The products page and the product details page load their data from these routes instead of the local product file.
+7. The shop looks and behaves exactly as before. The cart, checkout and all previous stories still work.
+8. If the database cannot be reached, the products page shows a clear error message, not a blank page or a crash.
+9. The schema and seed script are in the repository (for example in `db/`), with short instructions in the README on how to set up the database locally.
+
+### Out of scope
+- Accounts, orders and the cart (they stay in the browser for now).
+- Adding or editing products.
+- An admin page.

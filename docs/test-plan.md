@@ -68,8 +68,8 @@ A story is done when:
 ## 10. Scope and limits
 - 13 stories: products, product details, cart, registration, login and session, payment form and order confirmation.
 - Chromium only. No performance, load or security testing.
-- No API or database tests, because the app has neither.
 - Accessibility is checked by keyboard only.
+-  No load, no migration testing yet.
 
 ## 11. Evidence
 - User stories: `docs/user-stories.md`

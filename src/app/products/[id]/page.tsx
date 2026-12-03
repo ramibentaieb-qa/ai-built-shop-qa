@@ -4,39 +4,56 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { ProductPurchasePanel } from "@/components/product-purchase-panel";
-import { formatPrice, getProduct, products } from "@/lib/products";
+import { fetchProduct } from "@/lib/product-api";
+import { formatPrice } from "@/lib/products";
+
+/** The product comes from the database, so the page is read at request time. */
+export const dynamic = "force-dynamic";
 
 type ProductDetailProps = {
   params: Promise<{ id: string }>;
 };
 
-export function generateStaticParams() {
-  return products.map((product) => ({ id: product.id }));
-}
-
 export async function generateMetadata({
   params,
 }: ProductDetailProps): Promise<Metadata> {
   const { id } = await params;
-  const product = getProduct(id);
+  const result = await fetchProduct(id);
 
-  if (!product) {
+  if (result.status !== "ok") {
     return { title: "Product not found" };
   }
 
   return {
-    title: product.name,
-    description: product.description,
+    title: result.product.name,
+    description: result.product.description,
   };
 }
 
 export default async function ProductDetailPage({ params }: ProductDetailProps) {
   const { id } = await params;
-  const product = getProduct(id);
+  const result = await fetchProduct(id);
 
-  if (!product) {
+  if (result.status === "error") {
+    // The database is not reachable, so the page says it instead of crashing.
+    return (
+      <div className="mx-auto w-full max-w-3xl px-4 py-10 sm:px-6 sm:py-16">
+        <p
+          data-testid="product-error"
+          role="alert"
+          className="text-base leading-7 font-semibold text-danger-ink"
+        >
+          {result.message}
+        </p>
+      </div>
+    );
+  }
+
+  if (result.status === "not-found") {
     notFound();
   }
+
+  const product = result.product;
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
