@@ -42,7 +42,7 @@ export async function listProducts(): Promise<Product[]> {
   const rows = (await sql`
     SELECT id::text AS id, name, description, price::float8 AS price, image, alt
     FROM products
-    ORDER BY id
+    ORDER BY products.id
   `) as Record<string, unknown>[];
 
   return rows.map((row) => toProduct(row));
