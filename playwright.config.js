@@ -1,6 +1,12 @@
 const { defineConfig, devices } = require('@playwright/test');
 const BASE_URL = process.env.BASE_URL || 'http://localhost:3000';
 
+try {
+  process.loadEnvFile('.env.local');
+} catch {
+  // No .env.local (for example in CI). Values come from the environment instead.
+}
+
 /**
  * Read environment variables from file.
  * https://github.com/motdotla/dotenv
